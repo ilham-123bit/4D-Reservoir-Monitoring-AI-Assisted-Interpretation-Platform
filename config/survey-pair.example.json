@@ -1,0 +1,21 @@
+{
+  "name": "My 4D survey",
+  "sample_domain": "two_way_time",
+  "units": "ms",
+  "baseline": {
+    "path": "../data/baseline.sgy",
+    "format": "segy",
+    "label": "Baseline",
+    "endian": "big",
+    "inline_byte": 189,
+    "crossline_byte": 193
+  },
+  "monitor": {
+    "path": "../data/monitor.sgy",
+    "format": "segy",
+    "label": "Monitor",
+    "endian": "big",
+    "inline_byte": 189,
+    "crossline_byte": 193
+  }
+}

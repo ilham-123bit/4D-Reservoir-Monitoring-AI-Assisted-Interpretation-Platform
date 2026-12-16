@@ -3,6 +3,10 @@
 
 An AI-assisted 4D seismic prototype comparing Angsi **1995 Baseline** and **2006 Monitor** surveys. It connects measured seismic response with source-linked investigation areas and conditional recovery decisions.
 
+## Run with another 4D dataset
+
+The survey-pair mode accepts two processed 3D SEG-Y cubes or standardized NumPy arrays. It compares amplitudes and NRMS on common bins, with no Angsi inputs required. See the [input guide](docs/survey-pair-input.md) for configuration, header requirements, large surveys and a public dataset example.
+
 ## The three questions
 
 - **Where did the oil go?** Map production-compatible seismic differences and evaluate possible fluid/pressure mechanisms. Fluid type and paths are unconfirmed.

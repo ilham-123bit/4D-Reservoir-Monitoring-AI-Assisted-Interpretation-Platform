@@ -1,4 +1,4 @@
-"""Challenge 3 seismic surveillance dashboard; never substitutes generated data."""
+"""Reservoir Time Machine survey dashboard."""
 
 from __future__ import annotations
 
@@ -87,6 +87,13 @@ from reservoir_time_machine.visualization.theme import apply_theme, format_metri
 
 st.set_page_config(page_title="Reservoir Time Machine", page_icon="🌐", layout="wide")
 apply_theme()
+survey_pair_config = os.environ.get("RTM_SURVEY_PAIR_CONFIG")
+if survey_pair_config:
+    from reservoir_time_machine.visualization.survey_pair import render_survey_pair
+
+    render_survey_pair(survey_pair_config)
+    st.stop()
+
 app_header = st.empty()
 with app_header.container():
     page_header("Reservoir Time Machine", "4D seismic monitoring · APGCE GeoHackathon 2026 · Challenge 3")
@@ -104,7 +111,7 @@ if not availability["available"]:
     st.info(state["message"])
     st.write("Expected inputs not found:")
     st.code("\n".join(state["missing_files"]) or "No required files were declared")
-    st.markdown("Use the [dataset input contract](docs/data_contract.md) and the example configuration to prepare a validated input manifest.")
+    st.markdown("For another survey, set RTM_SURVEY_PAIR_CONFIG to a JSON pair configuration. See docs/survey-pair-input.md.")
     st.caption("This is an empty application state. It contains no placeholder seismic, well data, anomaly map, or geological interpretation.")
     st.info("No analysis results are available until the required survey inputs are present.")
     st.stop()

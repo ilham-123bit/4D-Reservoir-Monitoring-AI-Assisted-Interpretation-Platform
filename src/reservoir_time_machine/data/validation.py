@@ -76,7 +76,8 @@ _FORMAT_BYTES = {1: 4, 2: 4, 3: 2, 4: 4, 5: 4, 6: 8, 7: 3, 8: 1, 9: 8, 10: 4, 11
 def inspect_segy_integrity(path: str | Path, *, endian: str = "big", expected_size_bytes: int | None = None,
                            expected_sha256: str | None = None, expected_trace_count: int | None = None,
                            compute_sha256: bool = False, require_sha256: bool = False,
-                           chunk_bytes: int = 8 * 1024 * 1024) -> ValidationReport:
+                           chunk_bytes: int = 8 * 1024 * 1024,
+                           allow_undeclared_fixed_length: bool = False) -> ValidationReport:
     """Inspect SEG-Y fixed-record boundaries and optional manifest size/hash expectations.
 
     Without an externally supplied trace count this can prove record-boundary integrity, not that
@@ -154,7 +155,7 @@ def inspect_segy_integrity(path: str | Path, *, endian: str = "big", expected_si
                                  [name], metadata={"samples": samples, "sample_interval_us": interval_us, "sample_format_code": sample_format},
                                  action="Confirm byte order and obtain a supported, valid SEG-Y export.", blocking=True))
         return ValidationReport(tuple(findings), metadata)
-    if fixed_length_flag != 1:
+    if fixed_length_flag != 1 and not (fixed_length_flag == 0 and allow_undeclared_fixed_length):
         findings.append(_finding("trace_length_mode", "warning", "Variable-length trace records are not validated by the fixed-record scanner.",
                                  [name], metadata={"fixed_length_trace_flag": fixed_length_flag},
                                  action="Validate every trace header and sample payload with a variable-length-aware SEG-Y reader.", blocking=True))

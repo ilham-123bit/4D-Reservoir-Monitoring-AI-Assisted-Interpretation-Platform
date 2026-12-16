@@ -137,7 +137,8 @@ class TraceCoverageMatch:
 
 def match_trace_key_sequences(baseline_keys: Iterable[tuple[int, int]],
                               monitor_keys: Iterable[tuple[int, int]], *,
-                              baseline_name: str = "baseline", monitor_name: str = "monitor") -> TraceCoverageMatch:
+                              baseline_name: str = "baseline", monitor_name: str = "monitor",
+                              allow_zero_ids: bool = False) -> TraceCoverageMatch:
     """Match unique `(inline,crossline)` keys, retaining all unmatched indices.
 
     Common pairs are ordered by the Baseline sequence. Duplicate keys are never
@@ -156,7 +157,7 @@ def match_trace_key_sequences(baseline_keys: Iterable[tuple[int, int]],
     baseline_only = baseline_keys_set - monitor_keys_set
     monitor_only = monitor_keys_set - baseline_keys_set
     common_key_set = baseline_keys_set & monitor_keys_set
-    invalid_common = {key for key in common_key_set if key[0] == 0 or key[1] == 0}
+    invalid_common = set() if allow_zero_ids else {key for key in common_key_set if 0 in key}
     ambiguous = common_key_set & (set(baseline_duplicates) | set(monitor_duplicates) | invalid_common)
     pairable = common_key_set - ambiguous
     ordered_common = sorted(pairable, key=baseline_unique.__getitem__)
@@ -195,8 +196,8 @@ def match_trace_key_sequences(baseline_keys: Iterable[tuple[int, int]],
             "One or both surveys contain no trace keys.", (baseline_name, monitor_name),
             {"baseline_trace_count": baseline_count, "monitor_trace_count": monitor_count},
             "Inspect trace headers; a common-coverage mapping cannot be formed from an empty survey.", True))
-    zero_ids_a = sum(key[0] == 0 or key[1] == 0 for key in baseline_keys_set)
-    zero_ids_b = sum(key[0] == 0 or key[1] == 0 for key in monitor_keys_set)
+    zero_ids_a = 0 if allow_zero_ids else sum(0 in key for key in baseline_keys_set)
+    zero_ids_b = 0 if allow_zero_ids else sum(0 in key for key in monitor_keys_set)
     if zero_ids_a or zero_ids_b:
         findings.append(ValidationFinding("trace_key_values", "fail",
             "Zero inline/crossline IDs are retained as unmatched metadata but are not accepted for pairing.",
@@ -232,7 +233,7 @@ def match_trace_key_sequences(baseline_keys: Iterable[tuple[int, int]],
             (baseline_name, monitor_name), {"shared_key_count": len(ordered_common)}))
     if not ordered_common and baseline_count and monitor_count:
         findings.append(ValidationFinding("trace_key_common_coverage", "fail",
-            "No uniquely matched non-zero trace keys are available.", (baseline_name, monitor_name),
+            "No uniquely matched valid trace keys are available.", (baseline_name, monitor_name),
             {"shared_unique_key_count": 0}, "Do not run paired calculations until correspondence is established.", True))
 
     report = ValidationReport(tuple(findings), {
