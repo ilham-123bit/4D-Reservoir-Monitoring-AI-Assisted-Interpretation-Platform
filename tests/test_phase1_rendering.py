@@ -46,7 +46,7 @@ class DashboardRenderingTests(unittest.TestCase):
             patch('reservoir_time_machine.data_ingest.segy_loader.load_challenge3_paired_volumes', return_value=volumes), \
             patch.object(DeltaGenerator, 'plotly_chart', capture), \
             patch('reservoir_time_machine.llm.gemma_client.explain_evidence', side_effect=AssertionError('network path prohibited')):
-            app = AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'), default_timeout=30).run()
+            app = AppTest.from_file(str(Path(__file__).resolve().parents[1]/'legacy'/'angsi_streamlit.py'), default_timeout=30).run()
             self.assertEqual(list(app.exception), [])
             overview_text = '\n'.join(v.value for v in app.markdown)
             self.assertIn('Angsi · Reservoir Decisions', overview_text)

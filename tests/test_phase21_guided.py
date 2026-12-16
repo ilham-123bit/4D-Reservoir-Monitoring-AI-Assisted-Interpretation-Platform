@@ -134,7 +134,7 @@ class GuidedTests(unittest.TestCase):
                 identity=presentation_identity(registry['id'],entry['run_id'],entry['finding']['id'],'guided-ui')
                 save_presentation(finding_animation(self.b,self.m,self.missing,entry['result'],entry['finding']),
                                   tmp+'/presentations',identity)
-            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=30).run()
+            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'legacy'/'angsi_streamlit.py'),default_timeout=30).run()
             self.assertFalse(list(app.exception))
             focus=[app.session_state[k] for k in ('shared_inline','shared_crossline','shared_sample')]
             route_group = {'Overview and QC':'01 — Confidence & QC','3D explorer':'02 — 3D Reservoir',

@@ -37,7 +37,7 @@ class PublicAddressGuardTests(unittest.TestCase):
         self.assertIsNone(path_pattern.search("docs/methodology.md"))
 
     def test_dashboard_source_has_no_hpc_command_or_registry_setup_prompt(self):
-        app_source = (SCRIPT.parents[1] / "app.py").read_text()
+        app_source = (SCRIPT.parents[1] / "legacy" / "angsi_streamlit.py").read_text()
         shared_root = "/" + "cm/shared/apps/python"
         self.assertNotIn(shared_root, app_source)
         self.assertNotIn("Configure RTM_FINDINGS_REGISTRY", app_source)

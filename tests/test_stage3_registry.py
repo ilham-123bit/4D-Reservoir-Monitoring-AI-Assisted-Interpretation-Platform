@@ -156,7 +156,7 @@ class Stage3RegistryTests(unittest.TestCase):
           patch("reservoir_time_machine.data_ingest.segy_loader.load_challenge3_paired_volumes", return_value=volumes), \
           patch("reservoir_time_machine.analysis.preliminary.run_preliminary",
                 side_effect=AssertionError("Streamlit navigation must not fit models")):
-        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=30).run()
+        app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "legacy" / "angsi_streamlit.py"), default_timeout=30).run()
         self.assertFalse(list(app.exception), str([e.message for e in app.exception]))
         self.assertEqual(app.sidebar.radio[0].value, "HOME — Reservoir Intelligence")
         self.assertEqual(app.sidebar.radio[0].options, [

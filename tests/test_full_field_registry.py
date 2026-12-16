@@ -137,7 +137,7 @@ class FullFieldRegistryTests(unittest.TestCase):
                  patch('reservoir_time_machine.data_ingest.cache_identity.paired_cache_identity',return_value=dataset), \
                  patch('reservoir_time_machine.data_ingest.segy_loader.load_challenge3_paired_volumes',return_value=volumes), \
                  patch('reservoir_time_machine.analysis.preliminary.run_preliminary',side_effect=AssertionError('No page-load fitting')):
-                app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=30).run()
+                app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'legacy'/'angsi_streamlit.py'),default_timeout=30).run()
                 self.assertFalse(list(app.exception),str([x.message for x in app.exception]))
                 location=[app.session_state[k] for k in ('shared_inline','shared_crossline','shared_sample')]
                 self.assertEqual(location,[1,2,3])

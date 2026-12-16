@@ -1,4 +1,4 @@
-"""Challenge 3 seismic surveillance dashboard; never substitutes generated data."""
+"""Reservoir Time Machine survey dashboard."""
 
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ if not availability["available"]:
     st.info(state["message"])
     st.write("Expected inputs not found:")
     st.code("\n".join(state["missing_files"]) or "No required files were declared")
-    st.markdown("Use the [dataset input contract](docs/data_contract.md) and the example configuration to prepare a validated input manifest.")
+    st.markdown("See docs/survey-pair-input.md to open another survey in the HTML viewer.")
     st.caption("This is an empty application state. It contains no placeholder seismic, well data, anomaly map, or geological interpretation.")
     st.info("No analysis results are available until the required survey inputs are present.")
     st.stop()
@@ -754,7 +754,7 @@ if page not in ("Overview and QC", "Reservoir Command Center", "Gemma AI Copilot
     if registry is None or registry['body']['coverage']['pending_tiles']:
         with st.expander('Extend analysis'):
             st.caption('Run bounded analysis through the configured batch workflow. Opening this page does not start analysis.')
-            template=Path(__file__).resolve().parent/'config/hpc/phase3_discovery.slurm'
+            template=Path(__file__).resolve().parents[1]/'config/hpc/phase3_discovery.slurm'
             if template.is_file():st.download_button('Download bounded analysis template',template.read_text(),file_name='phase3_discovery.slurm')
     if guided_result is not None:
         with st.expander('Selected finding · result / discussion / action',expanded=True):
@@ -1513,7 +1513,7 @@ elif page == "Overview and QC":
     if registry is None or registry['body']['coverage']['pending_tiles']:
         with st.expander('Extend analysis'):
             st.caption('Run bounded analysis through the configured HPC workflow. Opening this page does not start analysis.')
-            template=Path(__file__).resolve().parent/'config/hpc/phase3_discovery.slurm'
+            template=Path(__file__).resolve().parents[1]/'config/hpc/phase3_discovery.slurm'
             if template.is_file():st.download_button('Download bounded analysis template',template.read_text(),file_name='phase3_discovery.slurm')
 elif page == "3D discovery map":
     page_header("3D investigation map", "Click a validated finding marker to synchronize the selected investigation across the workspace.")

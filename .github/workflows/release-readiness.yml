@@ -16,11 +16,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install application, data, inference and test dependencies
-        run: python -m pip install -e '.[dashboard,competition-data,ml,llm,test]'
+        run: python -m pip install -e '.[legacy-dashboard,competition-data,ml,llm,test]'
       - name: Install CPU-only neural test dependency
         run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Compile all source and tests
-        run: python -m compileall -q app.py src scripts tests
+        run: python -m compileall -q legacy/angsi_streamlit.py src scripts tests
       - name: Run full synthetic source test suite
         run: PYTHONPATH=src:tests python -m pytest -q tests
       - name: Check public documentation
