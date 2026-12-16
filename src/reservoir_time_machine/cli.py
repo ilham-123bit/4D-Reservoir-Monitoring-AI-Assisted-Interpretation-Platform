@@ -23,8 +23,12 @@ def main() -> None:
     attributes.add_argument("--output", required=True, help="New or private directory for analysis outputs.")
     attributes.add_argument("--scratch-dir", help="Directory with room for both temporary float32 cubes.")
     attributes.add_argument("--window-samples", type=int, default=9, help="NRMS window in samples.")
+    viewer = subparsers.add_parser("export-html", help="Export an offline HTML survey viewer.")
+    viewer.add_argument("config", help="Path to the survey pair JSON configuration.")
+    viewer.add_argument("--output", required=True, help="New HTML file containing the selected pair.")
+    viewer.add_argument("--screen-sample", type=int, help="Optional crop-relative sample for classical ML screening.")
     args = parser.parse_args()
-    if args.command in ("inspect-pair", "pair-attributes"):
+    if args.command in ("inspect-pair", "pair-attributes", "export-html"):
         from .data_ingest.survey_pair import PairConfig, open_survey_pair
 
         try:
@@ -32,6 +36,10 @@ def main() -> None:
             if args.command == "inspect-pair":
                 with open_survey_pair(config) as pair:
                     report = pair.report
+            elif args.command == "export-html":
+                from .web.export import export_html
+
+                report = export_html(config, args.output, screen_sample=args.screen_sample)
             else:
                 from .processing.survey_pair import run_survey_pair_attributes
 

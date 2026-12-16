@@ -1,7 +1,8 @@
 """Public-mode import regression tests using manufactured traces only."""
 
+import base64
 import json
-import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -114,21 +115,28 @@ def test_numpy_pair_cli_and_attribute_outputs(tmp_path):
     assert json.loads(retry.stdout)["cache_hit"]
 
 
-def test_main_dashboard_runs_without_angsi_when_pair_is_configured(tmp_path, monkeypatch):
-    pytest.importorskip("streamlit")
-    pytest.importorskip("plotly")
-    from streamlit.testing.v1 import AppTest
-
-    monkeypatch.setenv("RTM_SURVEY_PAIR_CONFIG", str(_numpy_pair(tmp_path)))
-    monkeypatch.setenv("RTM_CHALLENGE3_ROOT", os.fspath(tmp_path / "absent"))
-    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=20).run()
-    assert not app.exception
-    assert not app.error
-    assert [subheader.value for subheader in app.subheader] == ["Independent test pair"]
-    assert len(app.get("plotly_chart")) == 5
-    app.button[0].click().run()
-    assert not app.exception
-    assert len(app.get("plotly_chart")) == 6
-    app.radio[0].set_value("Inline section").run()
-    assert not app.exception
-    assert len(app.get("plotly_chart")) == 4
+def test_export_html_embeds_cube_with_safe_labels_and_screening(tmp_path):
+    config = _numpy_pair(tmp_path)
+    manifest = json.loads(config.read_text())
+    manifest["name"] = "</script><script>bad()</script>"
+    config.write_text(json.dumps(manifest))
+    output = tmp_path / "independent-pair.rtm.html"
+    cmd = [sys.executable, "-m", "reservoir_time_machine.cli", "export-html", str(config),
+           "--output", str(output), "--screen-sample", "1"]
+    result = subprocess.run(cmd, capture_output=True, check=True, text=True)
+    assert json.loads(result.stdout)["shape"] == [2, 2, 3]
+    page = output.read_text()
+    assert manifest["name"] not in page
+    payload = json.loads(re.search(
+        r'<script id="survey-payload" type="application/json">(.*?)</script>', page
+    ).group(1))
+    assert payload["report"]["name"] == manifest["name"]
+    assert payload["report"]["sample_origin"] == 2
+    assert payload["report"]["selected_bins_with_finite_pairs"] == 3
+    b = np.frombuffer(base64.b64decode(payload["baseline"]), dtype="<f4").reshape(2, 2, 3)
+    m = np.frombuffer(base64.b64decode(payload["monitor"]), dtype="<f4").reshape(2, 2, 3)
+    assert np.isnan(b[0, 0]).all()
+    np.testing.assert_allclose((m - b)[1, 0], 3)
+    assert payload["screening"]["sample"] == 1
+    assert payload["screening"]["quality"]["eligible_cells"] == 3
+    assert subprocess.run(cmd, capture_output=True).returncode != 0

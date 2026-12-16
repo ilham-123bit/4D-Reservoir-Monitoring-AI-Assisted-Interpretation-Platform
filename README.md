@@ -1,59 +1,36 @@
 # Reservoir Time Machine
-**APGCE GeoHackathon 2026 · Challenge 3 · Angsi Field**
 
-An AI-assisted 4D seismic prototype comparing Angsi **1995 Baseline** and **2006 Monitor** surveys. It connects measured seismic response with source-linked investigation areas and conditional recovery decisions.
+Reservoir Time Machine compares two processed 3D seismic vintages in an offline HTML website. Open [index.html](src/reservoir_time_machine/web/index.html) directly in a browser to explore the synthetic demonstration.
 
-## Run with another 4D dataset
-
-The survey-pair mode accepts two processed 3D SEG-Y cubes or standardized NumPy arrays. It compares amplitudes and NRMS on common bins, with no Angsi inputs required. See the [input guide](docs/survey-pair-input.md) for configuration, header requirements, large surveys and a public dataset example.
-
-## The three questions
-
-- **Where did the oil go?** Map production-compatible seismic differences and evaluate possible fluid/pressure mechanisms. Fluid type and paths are unconfirmed.
-- **Which areas were swept?** Compare coherent stronger- and quieter-response regions; this does not measure volumetric sweep efficiency.
-- **Where might hydrocarbons remain?** Screen quieter areas and potential compartments, subject to reservoir quality, detectability and well evidence. No drill-ready target has been established.
-
-## Six-page app
-
-| Page | What it shows |
-| --- | --- |
-| **Home** | Three questions, selected source-linked area, connected-response map and next decision |
-| **01 Confidence & QC** | Pairing, coverage, uncertainty, model evidence and scientific readiness |
-| **02 3D Reservoir** | Finding-linked seismic maps and interactive 3D exploration |
-| **03 4D Evolution** | Baseline, Monitor, differences, NRMS, synchronized sections and animation |
-| **04 Geology & Wells** | Eight-well inventory, curves, markers, checkshots and conditional ties |
-| **05 Development Studio** | Ranked investigations, options, evidence gates and engineering roles |
-
-**Ask Gemma about this view** is embedded throughout; the local evidence assistant works offline. Live Gemma requires approved service configuration and data-sharing consent.
-
-## Actual Angsi results
-
-- Full-field Stage 1 attributes, Stage 2B classical ML and a checksum-verified **private full-field registry** containing **10 seismic findings** are complete.
-- Paired attributes use exact Baseline-grid trace keys. **3,087 Monitor-only traces are excluded**, retained separately for coverage diagnostics.
-- Coherent changed/quieter regions are mapped from supported local NRMS using actual SEG-Y inline/crossline/sample indices. Missing and low-energy traces cannot become false quiet-zone targets.
-- GMM, Isolation Forest, Mahalanobis and PCA **flagged zero voxels in all 10 priority components**; these MAD-only component findings lack independent multivariate confirmation.
-- I-100 comparisons at Wells 5–7 use conditional timing assumptions, not verified reservoir ties.
-
-**Limits:** Physical 4D registration, reservoir horizons, well-to-seismic time/depth ties, fluid type, flow paths, bypassed oil and drilling success are unverified. Detector rankings are not geological probabilities.
-
-## Run / verify
+## Open your own 4D seismic pair
 
 ```bash
-python -m pip install -e '.[dashboard,competition-data,ml,llm,test]'
-export RTM_CHALLENGE3_ROOT=./authorized/challenge3
-export RTM_CACHE_DIR=./authorized/paired-cache
-PYTHONPATH=src streamlit run app.py
+python -m pip install -e '.[seismic,ml]'
+cp config/survey-pair.example.json config/survey-pair.local.json
+# Edit the paths and, if necessary, the trace header settings in the local JSON.
+reservoir-time-machine inspect-pair config/survey-pair.local.json
+reservoir-time-machine export-html config/survey-pair.local.json --output outputs/survey.rtm.html
 ```
 
+Double-click the exported HTML. It contains the selected survey amplitudes and runs offline. Keep restricted survey exports in authorized storage. Use the [input guide](docs/survey-pair-input.md) for SEG-Y headers, NumPy arrays, a public Sleipner example, and full-volume batch processing.
+
+| View | What you can inspect |
+| --- | --- |
+| **Comparison** | Baseline, monitor, signed difference, NRMS, and animated inline, crossline, or time/depth slices |
+| **3D sections** | Three orthogonal seismic slices with a rotatable viewpoint |
+| **Coverage & QC** | Finite-pair coverage, sample axis, input headers, and downloadable QC metadata |
+| **Screening** | Robust amplitude flags and an optional bounded classical model result |
+
+Trace-key matching establishes correspondence. Establish physical registration and repeatability before interpreting changes in a reservoir.
+
+## Original competition submission
+
+This project began with APGCE GeoHackathon 2026 Challenge 3, comparing the Angsi 1995 baseline and 2006 monitor. The original results, limitations, well workflows and decision-support scope are described in the [scientific and product acceptance document](docs/rtm-product-contract.md). The competition interface source is archived under `legacy/`. The repository contains only source and manufactured test fixtures.
+
+## Verify
+
 ```bash
-PYTHONPATH=src python -m pytest -q
+python -m pip install -e '.[test,seismic,ml]'
+PYTHONPATH=src python -m pytest tests/test_survey_pair_input.py
 python scripts/check_public_docs.py
 ```
-
-The existing authorized HPC deployment uses the original desktop launcher, autosync watcher and private registry pointer. `scripts/hpc/activate_full_field_registry.sh` publishes completed artifacts without rerunning ML.
-
-**Submission scope:** source-linked change detection, explainable seismic-screening hypotheses and conditional development investigations—not a verified fluid-flow simulator, sweep fraction or approved well plan.
-
-Only application source and tests are published. Organizer seismic/well data, private artifacts, credentials and runtime settings are excluded.
-
-See [scientific and product acceptance](docs/rtm-product-contract.md).

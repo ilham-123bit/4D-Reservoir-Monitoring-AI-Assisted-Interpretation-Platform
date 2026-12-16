@@ -87,13 +87,6 @@ from reservoir_time_machine.visualization.theme import apply_theme, format_metri
 
 st.set_page_config(page_title="Reservoir Time Machine", page_icon="🌐", layout="wide")
 apply_theme()
-survey_pair_config = os.environ.get("RTM_SURVEY_PAIR_CONFIG")
-if survey_pair_config:
-    from reservoir_time_machine.visualization.survey_pair import render_survey_pair
-
-    render_survey_pair(survey_pair_config)
-    st.stop()
-
 app_header = st.empty()
 with app_header.container():
     page_header("Reservoir Time Machine", "4D seismic monitoring · APGCE GeoHackathon 2026 · Challenge 3")
@@ -111,7 +104,7 @@ if not availability["available"]:
     st.info(state["message"])
     st.write("Expected inputs not found:")
     st.code("\n".join(state["missing_files"]) or "No required files were declared")
-    st.markdown("For another survey, set RTM_SURVEY_PAIR_CONFIG to a JSON pair configuration. See docs/survey-pair-input.md.")
+    st.markdown("See docs/survey-pair-input.md to open another survey in the HTML viewer.")
     st.caption("This is an empty application state. It contains no placeholder seismic, well data, anomaly map, or geological interpretation.")
     st.info("No analysis results are available until the required survey inputs are present.")
     st.stop()
@@ -761,7 +754,7 @@ if page not in ("Overview and QC", "Reservoir Command Center", "Gemma AI Copilot
     if registry is None or registry['body']['coverage']['pending_tiles']:
         with st.expander('Extend analysis'):
             st.caption('Run bounded analysis through the configured batch workflow. Opening this page does not start analysis.')
-            template=Path(__file__).resolve().parent/'config/hpc/phase3_discovery.slurm'
+            template=Path(__file__).resolve().parents[1]/'config/hpc/phase3_discovery.slurm'
             if template.is_file():st.download_button('Download bounded analysis template',template.read_text(),file_name='phase3_discovery.slurm')
     if guided_result is not None:
         with st.expander('Selected finding · result / discussion / action',expanded=True):
@@ -1520,7 +1513,7 @@ elif page == "Overview and QC":
     if registry is None or registry['body']['coverage']['pending_tiles']:
         with st.expander('Extend analysis'):
             st.caption('Run bounded analysis through the configured HPC workflow. Opening this page does not start analysis.')
-            template=Path(__file__).resolve().parent/'config/hpc/phase3_discovery.slurm'
+            template=Path(__file__).resolve().parents[1]/'config/hpc/phase3_discovery.slurm'
             if template.is_file():st.download_button('Download bounded analysis template',template.read_text(),file_name='phase3_discovery.slurm')
 elif page == "3D discovery map":
     page_header("3D investigation map", "Click a validated finding marker to synchronize the selected investigation across the workspace.")

@@ -105,7 +105,7 @@ class PresentationWorkflowTests(unittest.TestCase):
                 patch('reservoir_time_machine.analysis.preliminary.run_preliminary',side_effect=AssertionError('Fitting is forbidden on page load')) as fit, \
                 patch('reservoir_time_machine.preprocessing.qc.quality_report',side_effect=AssertionError('No full-volume scan on startup')) as qc, \
                 patch('reservoir_time_machine.llm.gemma_client._client',side_effect=AssertionError('No external request')) as client:
-                app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=30).run()
+                app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'legacy'/'angsi_streamlit.py'),default_timeout=30).run()
                 self.assertFalse(list(app.exception))
                 app.sidebar.radio[0].set_value('03 — 4D Reservoir Evolution').run()
                 next(v for v in app.sidebar.selectbox if v.label=='Section').set_value('Survey transition').run()

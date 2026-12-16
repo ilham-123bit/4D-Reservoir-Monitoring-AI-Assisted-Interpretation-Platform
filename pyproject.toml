@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy>=1.10"]
 
 [project.optional-dependencies]
-dashboard = ["streamlit>=1.53", "plotly>=5.18", "pandas>=2.0"]
+legacy-dashboard = ["streamlit>=1.53", "plotly>=5.18", "pandas>=2.0"]
 test = ["pytest>=7.0"]
 lint = ["ruff>=0.4"]
 seismic = ["segyio>=1.9"]
@@ -29,6 +29,9 @@ rtm-trace-coverage = "reservoir_time_machine.data_ingest.trace_matching:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"reservoir_time_machine.web" = ["index.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

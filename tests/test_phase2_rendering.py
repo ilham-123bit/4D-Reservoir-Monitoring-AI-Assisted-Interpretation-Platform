@@ -41,7 +41,7 @@ class PreliminaryDashboardTests(unittest.TestCase):
             seed=run_preliminary(b,m,missing,dataset_id='phase2-ui-fixture',sample=10,bounds=(0,64,0,64))
             save_registry([seed],tmp+'/registry',dataset_id='phase2-ui-fixture',shape=list(b.shape),
                 plan=[{'sample':10,'bounds':[0,64,0,64]}],wells=well_evidence_summary(tmp))
-            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=30).run()
+            app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'legacy'/'angsi_streamlit.py'),default_timeout=30).run()
             app.sidebar.radio[0].set_value('01 — Confidence & QC').run()
             next(x for x in app.sidebar.selectbox if x.label=='Section').set_value('Change detection').run()
             self.assertFalse(list(app.exception));self.assertEqual(requests,[])

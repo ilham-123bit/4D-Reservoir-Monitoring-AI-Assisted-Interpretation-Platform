@@ -5,7 +5,7 @@ on:
       - 'src/reservoir_time_machine/analysis/conditional_reservoir.py'
       - 'scripts/hpc/run_conditional_i100.py'
       - 'tests/test_conditional_reservoir.py'
-      - 'app.py'
+      - 'legacy/angsi_streamlit.py'
       - '.github/workflows/conditional-i100-smoke.yml'
   workflow_dispatch:
 
@@ -23,6 +23,6 @@ jobs:
       - name: Install scientific runtime
         run: python -m pip install -e .
       - name: Compile changed numerical paths and dashboard
-        run: python -m compileall -q src/reservoir_time_machine/analysis/conditional_reservoir.py scripts/hpc/run_conditional_i100.py app.py
+        run: python -m compileall -q src/reservoir_time_machine/analysis/conditional_reservoir.py scripts/hpc/run_conditional_i100.py legacy/angsi_streamlit.py
       - name: Test bounded well/seismic scenarios and negative controls
         run: PYTHONPATH=src python -m unittest discover -s tests -p 'test_conditional_reservoir.py' -v

@@ -5,14 +5,16 @@ A 4D seismic dataset consists of 3D surveys of the same area acquired at differe
 ## Connect a pair
 
 ```bash
-python -m pip install -e '.[dashboard,seismic,ml]'
+python -m pip install -e '.[seismic,ml]'
 cp config/survey-pair.example.json config/survey-pair.local.json
 # Edit the local JSON and point the two paths at the extracted survey files.
 reservoir-time-machine inspect-pair config/survey-pair.local.json
-RTM_SURVEY_PAIR_CONFIG=config/survey-pair.local.json python -m streamlit run app.py
+reservoir-time-machine export-html config/survey-pair.local.json --output outputs/my-4d-survey.rtm.html
 ```
 
-Paths are absolute or relative to the JSON file. The example resolves to `data/baseline.sgy` and `data/monitor.sgy` at the repository root. Keep local configuration and survey files outside version control. The dashboard displays baseline and monitor amplitudes on a shared scale, signed difference, windowed NRMS, inline and crossline sections, and coverage QC. The optional anomaly screen fits the existing classical models on a bounded tile from the loaded survey. It reports when the tile lacks enough support to fit them.
+Paths are absolute or relative to the JSON file. The example resolves to `data/baseline.sgy` and `data/monitor.sgy` at the repository root. Keep local configuration and survey files outside version control. Open the exported HTML in a browser. It runs offline and includes baseline and monitor amplitudes, signed difference, NRMS, animated sections, an orthogonal 3D slice view, amplitude screening, and coverage QC. The exported page contains the selected seismic amplitudes. Keep it local if the data licence restricts sharing. The repository's unpopulated [index.html](../src/reservoir_time_machine/web/index.html) opens a labelled synthetic demonstration without installing Python.
+
+Pass `--screen-sample 50` to attach the existing classical model result for sample index 50 in the selected crop. The export includes model status and candidate coordinates when there is adequate reference support.
 
 ## SEG-Y input
 
@@ -34,7 +36,7 @@ For exports from other formats, provide one floating-point `.npy` cube per surve
 
 ## Large surveys and batch analysis
 
-For dashboard work, start with a crop. Optional top-level `inline_range` and `crossline_range` are half-open ranges of header IDs. `sample_range` is a half-open index range inside the common sample axis. For example, `[0, 150]` selects the first 150 common samples. Remove selection ranges to process the whole overlapping sample axis and all available bins.
+The HTML export is limited to about two million grid voxels. Choose a crop for browser exploration. Optional top-level `inline_range` and `crossline_range` are half-open ranges of header IDs. `sample_range` is a half-open index range inside the common sample axis. For example, `[0, 150]` selects the first 150 common samples. For full-volume processing, remove selection ranges and use the batch command below.
 
 ```bash
 reservoir-time-machine pair-attributes config/survey-pair.local.json \
@@ -47,6 +49,6 @@ The batch engine uses temporary float32 cubes on disk (about 8 bytes per grid vo
 
 [CO₂ DataShare's Sleipner 4D dataset](https://co2datashare.org/dataset/sleipner-4d-seismic-dataset) offers 1994 baseline and later monitor vintages. For a first comparison, consider `94p10` and `10p10`, both listed with 2010 processing. Read the provider's licence and check the extracted files with `inspect-pair` before running. Sleipner measures CO₂ storage response.
 
-The survey-pair dashboard provides change screening. Geological conclusions require independent reservoir evidence. Angsi well ties, development hypotheses, published findings and Gemma workflows belong to the original Challenge 3 mode.
+Geological conclusions require independent reservoir evidence. Angsi-specific well ties, development hypotheses and Gemma workflows are documented as part of the original competition submission.
 
 [SEG-Y revision 1 specification](https://seg.org/wp-content/uploads/2025/11/seg_y_rev1.pdf)
